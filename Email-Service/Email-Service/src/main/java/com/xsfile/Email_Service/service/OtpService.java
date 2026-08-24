@@ -1,10 +1,14 @@
 package com.xsfile.Email_Service.service;
 
+import com.xsfile.Email_Service.client.RegistrationClient;
 import com.xsfile.Email_Service.dto.OtpRequest;
 import com.xsfile.Email_Service.dto.OtpResponse;
+import com.xsfile.Email_Service.dto.OtpVerifyRequest;
+import com.xsfile.Email_Service.dto.OtpVerifyResponse;
 import com.xsfile.Email_Service.entity.Otp;
 import com.xsfile.Email_Service.enums.OtpPurpose;
 import com.xsfile.Email_Service.repository.OtpRepository;
+import feign.FeignException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,10 +22,12 @@ public class OtpService {
 
     private final EmailService emailService;
     private final OtpRepository otpRepository;
+    private final RegistrationClient registrationClient;
 
-    public OtpService(EmailService emailService, OtpRepository otpRepository) {
+    public OtpService(EmailService emailService, OtpRepository otpRepository, RegistrationClient registrationClient) {
         this.emailService = emailService;
         this.otpRepository = otpRepository;
+        this.registrationClient = registrationClient;
     }
 
     public static String generate6DigitOtp(){
@@ -53,7 +59,6 @@ public class OtpService {
 
             OtpResponse otpResponse = new OtpResponse(
                     otpRequest.getEmail(),
-                    otpVal,
                     otpRequest.getOtp_purpose(),
                     tempOtp.getCreatedAt(),
                     tempOtp.getVerified(),
@@ -94,7 +99,6 @@ public class OtpService {
 
             OtpResponse otpResponse = new OtpResponse(
                     otpRequest.getEmail(),
-                    otpVal,
                     otpRequest.getOtp_purpose(),
                     tempOtp.getCreatedAt(),
                     tempOtp.getVerified(),
@@ -136,7 +140,6 @@ public class OtpService {
 
             OtpResponse otpResponse = new OtpResponse(
                     otpRequest.getEmail(),
-                    otpVal,
                     otpRequest.getOtp_purpose(),
                     tempOtp.getCreatedAt(),
                     tempOtp.getVerified(),
@@ -178,7 +181,6 @@ public class OtpService {
 
             OtpResponse otpResponse = new OtpResponse(
                     otpRequest.getEmail(),
-                    otpVal,
                     otpRequest.getOtp_purpose(),
                     tempOtp.getCreatedAt(),
                     tempOtp.getVerified(),
@@ -220,7 +222,6 @@ public class OtpService {
 
             OtpResponse otpResponse = new OtpResponse(
                     otpRequest.getEmail(),
-                    otpVal,
                     otpRequest.getOtp_purpose(),
                     tempOtp.getCreatedAt(),
                     tempOtp.getVerified(),
@@ -262,7 +263,6 @@ public class OtpService {
 
             OtpResponse otpResponse = new OtpResponse(
                     otpRequest.getEmail(),
-                    otpVal,
                     otpRequest.getOtp_purpose(),
                     tempOtp.getCreatedAt(),
                     tempOtp.getVerified(),
@@ -304,7 +304,6 @@ public class OtpService {
 
             OtpResponse otpResponse = new OtpResponse(
                     otpRequest.getEmail(),
-                    otpVal,
                     otpRequest.getOtp_purpose(),
                     tempOtp.getCreatedAt(),
                     tempOtp.getVerified(),
@@ -345,7 +344,6 @@ public class OtpService {
 
             OtpResponse otpResponse = new OtpResponse(
                     otpRequest.getEmail(),
-                    otpVal,
                     otpRequest.getOtp_purpose(),
                     tempOtp.getCreatedAt(),
                     tempOtp.getVerified(),
@@ -364,6 +362,48 @@ public class OtpService {
                         "error", "Internal Server Error",
                         "message", "Failed to send the email. Please verify the recipient address or try again later."
                 ));
+    }
+
+    public OtpVerifyResponse verifyOtp(OtpVerifyRequest request) {
+
+        Otp otp = otpRepository
+                .findFirstByEmailAndOtpPurposeOrderByCreatedAtDesc(
+                        request.getEmail(),
+                        request.getOtp_purpose()
+                )
+                .orElse(null);
+
+        OtpVerifyResponse response = new OtpVerifyResponse(
+                        request.getEmail(),
+                        false,
+                        false
+                );
+
+        if (otp != null
+                && !LocalDateTime.now().isAfter(otp.getExpiresAt())
+                && !otp.getVerified()
+                && otp.getOtp().equals(request.getOtp())
+                && otp.getOtpPurpose().equals(request.getOtp_purpose())) {
+
+            try {
+                registrationClient.completeRegistration(request.getEmail());
+
+                otp.setVerified(true);
+                otpRepository.save(otp);
+                response.setIsOtpSend(true);
+                response.setIsOtpVerified(true);
+                return response;
+
+            } catch (FeignException e) {
+
+                System.out.println("Registration service failed: "
+                        + e.status());
+                e.printStackTrace();
+                return response;
+            }
+        }
+
+        return response;
     }
 
     public void deleteExpiredOtp(){

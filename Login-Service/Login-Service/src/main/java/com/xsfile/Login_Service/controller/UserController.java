@@ -1,6 +1,6 @@
 package com.xsfile.Login_Service.controller;
 
-import com.xsfile.Login_Service.dto.LoginResponse;
+import com.xsfile.Login_Service.dto.UserExistResponse;
 import com.xsfile.Login_Service.dto.UserPasswordUpdateRequest;
 import com.xsfile.Login_Service.dto.UserRequest;
 import com.xsfile.Login_Service.service.UserService;
@@ -11,14 +11,13 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/api/user")
 public class UserController {
 
     private final UserService userService;
@@ -66,6 +65,22 @@ public class UserController {
                             "message", "Failed to login. Please verify and enter correct email and password or try again later."
                     ));
         }
+    }
+
+    @GetMapping("/user-exist")
+    public ResponseEntity<UserExistResponse> checkUserExist(@RequestParam String email){
+        UserExistResponse resp = userService.checkUserExists(email);
+        if(resp.getIsExist()){
+            return ResponseEntity.ok(
+                    resp
+            );
+        }
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
+                .body(
+                        resp
+                );
     }
 
     @PatchMapping("/update/user-basic-details")

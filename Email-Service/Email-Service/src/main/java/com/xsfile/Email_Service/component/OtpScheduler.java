@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class OtpScheduler {
     private final OtpService otpService;
-
     public OtpScheduler(OtpService otpService) {
         this.otpService = otpService;
     }

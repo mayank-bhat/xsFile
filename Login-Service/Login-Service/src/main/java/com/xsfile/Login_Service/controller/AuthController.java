@@ -3,6 +3,7 @@ package com.xsfile.Login_Service.controller;
 import com.xsfile.Login_Service.dto.*;
 import com.xsfile.Login_Service.service.JwtBlacklistService;
 import com.xsfile.Login_Service.service.JwtService;
+import com.xsfile.Login_Service.service.RegistrationService;
 import com.xsfile.Login_Service.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -27,17 +28,25 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final JwtBlacklistService jwtBlacklistService;
+    private final RegistrationService registrationService;
 
-    AuthController(UserService userService, AuthenticationManager authenticationManager, JwtService jwtService, JwtBlacklistService jwtBlacklistService){
+
+    AuthController(UserService userService, AuthenticationManager authenticationManager, JwtService jwtService, JwtBlacklistService jwtBlacklistService, RegistrationService registrationService){
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.jwtBlacklistService = jwtBlacklistService;
+        this.registrationService = registrationService;
     }
 
     @PostMapping("/register")
-    public String reqisterUser(@Valid @RequestBody RegisterRequest registerRequest){
+    public RegisterResponse reqisterUser(@Valid @RequestBody RegisterRequest registerRequest){
         return (userService.registerUser(registerRequest));
+    }
+
+    @PostMapping("/complete-registration/{email}")
+    public RegisterResponse completeRegistration(@PathVariable("email") String email){
+        return registrationService.completeRegistration(email);
     }
 
     @PostMapping("/admin/register")

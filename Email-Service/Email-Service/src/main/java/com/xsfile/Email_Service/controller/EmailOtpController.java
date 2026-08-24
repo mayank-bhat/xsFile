@@ -1,6 +1,8 @@
 package com.xsfile.Email_Service.controller;
 
 import com.xsfile.Email_Service.dto.OtpRequest;
+import com.xsfile.Email_Service.dto.OtpVerifyRequest;
+import com.xsfile.Email_Service.dto.OtpVerifyResponse;
 import com.xsfile.Email_Service.service.OtpService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -10,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/otp")
+@RequestMapping("/api/otp")
 public class EmailOtpController {
 
     private final OtpService otpService;
@@ -22,6 +24,13 @@ public class EmailOtpController {
     @PostMapping("/register-verification")
     public ResponseEntity<?> sendRegisterEmailVerificationOtp(@RequestBody OtpRequest otpRequest){
         return(ResponseEntity.ok(otpService.sendRegisterEmailVerificationOtp(otpRequest)));
+    }
+
+    @PostMapping("/verify-otp")
+    public ResponseEntity<OtpVerifyResponse> verifyOtp(@RequestBody OtpVerifyRequest request){
+        return ResponseEntity.ok(
+                otpService.verifyOtp(request)
+        );
     }
 
     @PostMapping("/two-step-verification")

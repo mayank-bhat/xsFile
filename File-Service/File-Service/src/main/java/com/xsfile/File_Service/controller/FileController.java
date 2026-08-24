@@ -64,8 +64,8 @@ public class FileController {
     }
 
 /*
-    @GetMapping("/assigned/user/{userId}")
-    public List<FileResponse> getAssignedFilesByUserId(@RequestParam Long userId, @RequestParam Long folderId){
+    @GetMapping("/assigned")
+    public List<FileResponse> getAssignedFilesByUserIdAndFolderId(@RequestParam Long userId, @RequestParam Long folderId){
         return fileRepository.findByUserIdAndFolderId(userId, folderId).stream()
                 .map(file -> new FileResponse(
                         file.getId(),

@@ -43,6 +43,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/logout").authenticated()
                         .requestMatchers(HttpMethod.POST, "/auth/admin/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/complete-registration/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/admin/make-admin").authenticated()
                         .requestMatchers("/user/update/email", "/user/update/password", "/user/update/user-basic-details",
                                 "/user/delete/{email}").authenticated()

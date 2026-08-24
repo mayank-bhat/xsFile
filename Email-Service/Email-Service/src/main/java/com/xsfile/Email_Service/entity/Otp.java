@@ -20,7 +20,7 @@ public class Otp {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "otp_purpose", nullable = false)
-    OtpPurpose otp_purpose;
+    OtpPurpose otpPurpose;
 
     @Column(name = "createdAt", nullable = false)
     LocalDateTime createdAt;
@@ -35,20 +35,20 @@ public class Otp {
 
     }
 
-    public Otp(Long id, String email, String otp, OtpPurpose otp_purpose, LocalDateTime createdAt, LocalDateTime expiresAt, Boolean verified) {
+    public Otp(Long id, String email, String otp, OtpPurpose otpPurpose, LocalDateTime createdAt, LocalDateTime expiresAt, Boolean verified) {
         Id = id;
         this.email = email;
         this.otp = otp;
-        this.otp_purpose = otp_purpose;
+        this.otpPurpose = otpPurpose;
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
         this.verified = verified;
     }
 
-    public Otp(String email, String otp, OtpPurpose otp_purpose, LocalDateTime createdAt, LocalDateTime expiresAt, Boolean verified) {
+    public Otp(String email, String otp, OtpPurpose otpPurpose, LocalDateTime createdAt, LocalDateTime expiresAt, Boolean verified) {
         this.email = email;
         this.otp = otp;
-        this.otp_purpose = otp_purpose;
+        this.otpPurpose = otpPurpose;
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
         this.verified = verified;
@@ -78,12 +78,12 @@ public class Otp {
         this.otp = otp;
     }
 
-    public OtpPurpose getOtp_purpose() {
-        return otp_purpose;
+    public OtpPurpose getOtpPurpose() {
+        return otpPurpose;
     }
 
-    public void setOtp_purpose(OtpPurpose otp_purpose) {
-        this.otp_purpose = otp_purpose;
+    public void setOtpPurpose(OtpPurpose otp_purpose) {
+        this.otpPurpose = otp_purpose;
     }
 
     public LocalDateTime getCreatedAt() {

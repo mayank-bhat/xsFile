@@ -1,45 +1,86 @@
 package com.xsfile.Login_Service.service;
 
-import com.xsfile.Login_Service.dto.LoginRequest;
-import com.xsfile.Login_Service.dto.RegisterRequest;
-import com.xsfile.Login_Service.dto.UserRequest;
+import com.xsfile.Login_Service.dto.*;
+import com.xsfile.Login_Service.entity.PendingRegistration;
 import com.xsfile.Login_Service.entity.User;
 import com.xsfile.Login_Service.enums.UserRole;
 import com.xsfile.Login_Service.exception.InvalidEmailOrPassword;
 import com.xsfile.Login_Service.exception.SomethingWentWrongException;
 import com.xsfile.Login_Service.exception.UserAlreadyExistsException;
 import com.xsfile.Login_Service.exception.UserNotExistsException;
+import com.xsfile.Login_Service.repository.PendingRegistrationRepository;
 import com.xsfile.Login_Service.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 @Service
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PendingRegistrationRepository pendingRegistrationRepository;
 
-    UserService(UserRepository userRepository, PasswordEncoder passwordEncoder){
+    UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, PendingRegistrationRepository pendingRegistrationRepository){
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.pendingRegistrationRepository = pendingRegistrationRepository;
+    }
+
+    public UserExistResponse checkUserExists(String email){
+        UserExistResponse resp = new UserExistResponse();
+        resp.setEmail(email);
+        resp.setIsExist(false);
+
+        User user = userRepository.findByEmail(email)
+                .orElse(null);
+
+        if(user != null){
+            resp.setId(user.getId());
+            resp.setIsExist(true);
+        }
+
+        return resp;
     }
 
     @Transactional
-    public String registerUser(RegisterRequest registerRequest){
-        if(userRepository.existsByEmail(registerRequest.getEmail())){
-            throw new UserAlreadyExistsException("Email Already Exists...!");
+    public RegisterResponse registerUser(RegisterRequest registerRequest) {
+        String email = registerRequest.getEmail();
+
+        if (userRepository.existsByEmail(email)) {
+            return new RegisterResponse(
+                    email,
+                    true,
+                    false
+            );
         }
 
-        User user = new User();
-        user.setName(registerRequest.getName());
-        user.setEmail(registerRequest.getEmail());
-        user.setPassword(passwordEncoder.encode(registerRequest.getPassword()));
-        user.setDescription(registerRequest.getDescription());
-        user.setRole(UserRole.USER);
+        PendingRegistration pending = pendingRegistrationRepository
+                        .findByEmail(email)
+                        .orElseGet(PendingRegistration::new);
 
-        userRepository.save(user);
-        return "User Saved Successfully...!";
+        pending.setName(registerRequest.getName());
+        pending.setEmail(email);
 
+        pending.setPassword(
+                passwordEncoder.encode(
+                        registerRequest.getPassword()
+                )
+        );
+
+        pending.setDescription(registerRequest.getDescription());
+        pending.setExpiresAt(
+                LocalDateTime.now().plusMinutes(10)
+        );
+
+        pendingRegistrationRepository.save(pending);
+
+        return new RegisterResponse(
+                email,
+                false,
+                true
+        );
     }
 
     @Transactional
@@ -134,7 +175,4 @@ public class UserService {
 
         userRepository.deleteUserById(tempUser.getId());
     }
-
-
-
 }
