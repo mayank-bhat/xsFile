@@ -3,6 +3,7 @@ package com.xsfile.File_Service.controller;
 import com.xsfile.File_Service.dto.FileAndDetailResponse;
 import com.xsfile.File_Service.dto.FileRequest;
 import com.xsfile.File_Service.dto.FileResponse;
+import com.xsfile.File_Service.repository.FileRepository;
 import com.xsfile.File_Service.service.FileService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -20,17 +21,21 @@ import java.util.Map;
 @RequestMapping("/api/files")
 public class FileController {
     private final FileService fileService;
+    private final FileRepository fileRepository;
     private final String UPLOAD_DIR = "uploads";
 
-    public FileController(FileService fileService) {
+    public FileController(FileService fileService, FileRepository fileRepository) {
         this.fileService = fileService;
+        this.fileRepository = fileRepository;
     }
 
     @GetMapping("/get-all-files")
-    public ResponseEntity<?> getAllFiles(){
+    public ResponseEntity<?> getAllFiles() {
+
         List<FileResponse> files = fileService.getAllFiles();
-        if(files != null){
-            ResponseEntity.ok(files);
+
+        if (files != null && !files.isEmpty()) {
+            return ResponseEntity.ok(files);
         }
 
         return ResponseEntity.status(HttpStatus.NO_CONTENT)
@@ -51,35 +56,38 @@ public class FileController {
                 .orElse(null);
     }
 */
-/*
     @GetMapping("/folder/{folderId}")
-    public List<FileEntity> getFilesByFolder(@PathVariable Long folderId){
-        return fileRepository.findByFolderId(folderId);
+    public ResponseEntity<?> getFilesByFolder(
+            @PathVariable Long folderId) {
+
+        List<FileResponse> files =
+                fileService.getFilesByFolder(folderId);
+
+        if (files != null && !files.isEmpty()) {
+            return ResponseEntity.ok(files);
+        }
+
+        return ResponseEntity.ok(List.of());
     }
-*/
 
     @GetMapping("/unassigned/user/{userId}")
     public List<FileResponse> getUnassignedFilesByUserId(@PathVariable Long userId){
         return fileService.getUnassignedFilesByUserId(userId);
     }
 
-/*
-    @GetMapping("/assigned")
-    public List<FileResponse> getAssignedFilesByUserIdAndFolderId(@RequestParam Long userId, @RequestParam Long folderId){
-        return fileRepository.findByUserIdAndFolderId(userId, folderId).stream()
-                .map(file -> new FileResponse(
-                        file.getId(),
-                        file.getName(),
-                        file.getSize(),
-                        file.getCreatedAt(),
-                        file.getModifiedAt(),
-                        file.getFolderId(),
-                        file.getUserId()
-//                        file.getPath()
-                ))
-                .toList();
+    @GetMapping("/assigned/user/{userId}")
+    public ResponseEntity<?> getAssignedFilesByUserId(
+            @PathVariable Long userId,
+            @RequestParam Long folderId) {
+
+        List<FileResponse> files =
+                fileService.getAssignedFilesByUserId(
+                        userId,
+                        folderId
+                );
+
+        return ResponseEntity.ok(files);
     }
-*/
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> uploadFile(@RequestParam String name,
@@ -120,6 +128,43 @@ public class FileController {
                         "error", "Server Error",
                         "message", "Something went wrong while file storing"
                 ));
+    }
+
+    @GetMapping("/preview/{id}")
+    public ResponseEntity<byte[]> previewFile(@PathVariable Long id) {
+
+        FileAndDetailResponse fileResponse = fileService.downloadFile(id);
+
+        if (fileResponse == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        MediaType mediaType;
+
+        try {
+
+            mediaType =
+                    MediaType.parseMediaType(
+                            fileResponse.getContentType()
+                    );
+
+        } catch (Exception e) {
+
+            mediaType =
+                    MediaType.APPLICATION_OCTET_STREAM;
+
+        }
+
+        return ResponseEntity.ok()
+                .contentLength(fileResponse.getSize())
+                .contentType(mediaType)
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"" +
+                                fileResponse.getName() +
+                                "\""
+                )
+                .body(fileResponse.getData());
     }
 
     @GetMapping("/download/{id}")

@@ -2,6 +2,7 @@ package com.xsfile.Login_Service.service;
 
 import com.xsfile.Login_Service.entity.User;
 import com.xsfile.Login_Service.repository.UserRepository;
+import com.xsfile.Login_Service.security.CustomUserDetails;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -24,9 +25,6 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .orElseThrow(() ->
                         new UsernameNotFoundException("User not found"));
 
-        return org.springframework.security.core.userdetails.User
-                .withUsername(user.getEmail())
-                .password(user.getPassword())
-                .build();
+        return new CustomUserDetails(user);
     }
 }

@@ -34,6 +34,7 @@ const getUserFromToken = (token) => {
         const decodedToken = jwtDecode(token);
 
         return {
+            userId: decodedToken.userId,
             email: decodedToken.sub,
             roles: decodedToken.roles || []
         };

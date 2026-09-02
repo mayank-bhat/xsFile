@@ -15,4 +15,5 @@ public class FolderResponse {
     private LocalDateTime createdAt;
     private LocalDateTime modifiedAt;
     private Long userId;
+    private boolean locked;
 }

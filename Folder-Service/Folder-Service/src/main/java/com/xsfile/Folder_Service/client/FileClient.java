@@ -15,6 +15,9 @@ public interface  FileClient {
     @GetMapping("/api/files/unassigned/user/{userId}")
     List<FileResponse> getUnassignedFilesByUserId(@PathVariable Long userId);
 
+    @GetMapping("/api/files/folder/{folderId}")
+    List<FileResponse> getFilesByFolder(@PathVariable Long folderId);
+
     @DeleteMapping("/api/files/delete-all/{folderId}")
     public void deleteFilesByFolderId(@PathVariable Long folderId);
 }

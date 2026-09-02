@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 @Setter @Getter
 public class FileEntity {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(name = "name", nullable = false)
@@ -40,7 +41,18 @@ public class FileEntity {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
-//    private String path;
+    public FileEntity(String name, Long size, String extension, String contentType, LocalDateTime createdAt, LocalDateTime modifiedAt, Long folderId, Long userId) {
+        this.name = name;
+        this.size = size;
+        this.extension = extension;
+        this.contentType = contentType;
+        this.createdAt = createdAt;
+        this.modifiedAt = modifiedAt;
+        this.folderId = folderId;
+        this.userId = userId;
+    }
+
+    //    private String path;
     @PrePersist
     public void onCreate() {
         LocalDateTime now = LocalDateTime.now();

@@ -12,9 +12,10 @@ public class FileResponse {
     private Long id;
     private String name;
     private Long size;
+    private String extension;
+    private String contentType;
     private LocalDateTime createdAt;
-    //private LocalDateTime modifiedAt;
+    private LocalDateTime modifiedAt;
     private Long folderId;
     private Long userId;
-    private String path;
 }

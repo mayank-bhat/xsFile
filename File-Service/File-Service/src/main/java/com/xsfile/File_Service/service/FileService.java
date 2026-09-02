@@ -94,14 +94,17 @@ public class FileService {
         );
     }
 
-    public List<FileResponse> getFilesByFolder(@PathVariable Long folderId){
-        List<FileEntity> fileEntityList = fileRepository.findByFolderId(folderId);
-        if(fileEntityList.isEmpty()){
-           return null;
+    public List<FileResponse> getFilesByFolder(Long folderId) {
+
+        List<FileEntity> fileEntityList =
+                fileRepository.findByFolderId(folderId);
+
+        if (fileEntityList.isEmpty()) {
+            return List.of();
         }
 
         return fileEntityList.stream()
-                .map( file -> new FileResponse(
+                .map(file -> new FileResponse(
                         file.getId(),
                         file.getName(),
                         file.getSize(),
@@ -111,14 +114,12 @@ public class FileService {
                         file.getModifiedAt(),
                         file.getFolderId(),
                         file.getUserId()
-                        )
-
-                ).toList();
+                ))
+                .toList();
     }
 
     public List<FileResponse> getUnassignedFilesByUserId(Long userId){
         List<FileEntity> files = fileRepository.findByUserIdAndFolderIdIsNull(userId);
-        // Always return the mapped list (if empty, it safely returns [])
         return files.stream()
                 .map(file -> new FileResponse(
                         file.getId(),
@@ -134,9 +135,14 @@ public class FileService {
                 .toList();
     }
 
-    @GetMapping("/assigned/user/{userId}")
-    public List<FileResponse> getAssignedFilesByUserId(@RequestParam Long userId, @RequestParam Long folderId){
-        return fileRepository.findByUserIdAndFolderId(userId, folderId).stream()
+    public List<FileResponse> getAssignedFilesByUserId(
+            Long userId,
+            Long folderId
+    ) {
+
+        return fileRepository
+                .findByUserIdAndFolderId(userId, folderId)
+                .stream()
                 .map(file -> new FileResponse(
                         file.getId(),
                         file.getName(),
@@ -159,7 +165,6 @@ public class FileService {
         LocalDateTime createdAt = LocalDateTime.now();
 
         FileEntity entity = new FileEntity(
-                System.currentTimeMillis(),
                 request.getName(),
                 file.getSize(),
                 request.getExtension(),
@@ -231,6 +236,8 @@ public class FileService {
                 fileEntity.getName(),
                 fileEntity.getSize(),
                 file.getData(),
+                fileEntity.getExtension(),
+                fileEntity.getContentType(),
                 fileEntity.getCreatedAt(),
                 fileEntity.getModifiedAt(),
                 fileEntity.getFolderId(),

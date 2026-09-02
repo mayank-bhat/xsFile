@@ -1,8 +1,6 @@
 package com.xsfile.Folder_Service.controller;
 
-import com.xsfile.Folder_Service.dto.ExplorerResponse;
-import com.xsfile.Folder_Service.dto.FolderRequest;
-import com.xsfile.Folder_Service.dto.FolderResponse;
+import com.xsfile.Folder_Service.dto.*;
 import com.xsfile.Folder_Service.service.FolderService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -143,5 +141,123 @@ public class FolderController {
                         "error", "Not found Error",
                         "message", "No Content."
                 ));
+    }
+
+    @PatchMapping("/{folderId}/password")
+    public ResponseEntity<?> setOrChangePassword(
+            @PathVariable Long folderId,
+            @RequestBody FolderPasswordRequest request) {
+
+        Map<String, Object> response =
+                folderService.setOrChangePassword(
+                        folderId,
+                        request.getCurrentPassword(),
+                        request.getNewPassword()
+                );
+
+        if (Boolean.TRUE.equals(response.get("success"))) {
+
+            return ResponseEntity.ok(response);
+        }
+
+        return ResponseEntity.badRequest()
+                .body(response);
+    }
+
+    @PatchMapping("/{folderId}/lock")
+    public ResponseEntity<?> lockFolder(
+            @PathVariable Long folderId,
+            @RequestBody FolderLockRequest request) {
+
+        Map<String, Object> response =
+                folderService.lockFolder(
+                        folderId,
+                        request.getPassword()
+                );
+
+        if (Boolean.TRUE.equals(response.get("success"))) {
+
+            return ResponseEntity.ok(response);
+        }
+
+        return ResponseEntity.badRequest()
+                .body(response);
+    }
+
+    @PatchMapping("/{folderId}/unlock")
+    public ResponseEntity<?> unlockFolder(
+            @PathVariable Long folderId,
+            @RequestBody FolderLockRequest request) {
+
+        Map<String, Object> response =
+                folderService.unlockFolder(
+                        folderId,
+                        request.getPassword()
+                );
+
+        if (Boolean.TRUE.equals(response.get("success"))) {
+
+            return ResponseEntity.ok(response);
+        }
+
+        return ResponseEntity.badRequest()
+                .body(response);
+    }
+
+    @DeleteMapping("/{folderId}/password")
+    public ResponseEntity<?> removePassword(
+            @PathVariable Long folderId,
+            @RequestBody FolderLockRequest request) {
+
+        Map<String, Object> response =
+                folderService.removePassword(
+                        folderId,
+                        request.getPassword()
+                );
+
+        if (Boolean.TRUE.equals(response.get("success"))) {
+
+            return ResponseEntity.ok(response);
+        }
+
+        return ResponseEntity.badRequest()
+                .body(response);
+    }
+
+    @PostMapping("/{folderId}/verify-password")
+    public ResponseEntity<?> verifyFolderPassword(
+            @PathVariable Long folderId,
+            @RequestBody Map<String, String> request) {
+
+        String password = request.get("password");
+
+        boolean valid =
+                folderService.verifyFolderPassword(folderId, password);
+
+        if (valid) {
+
+            return ResponseEntity.ok(
+                    Map.of(
+                            "success", true,
+                            "message", "Folder unlocked successfully"
+                    )
+            );
+        }
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of(
+                        "success", false,
+                        "message", "Incorrect folder password"
+                ));
+    }
+
+    @GetMapping("/{id}/contents")
+    public ResponseEntity<?> getFolderContents(
+            @PathVariable Long id) {
+
+        ExplorerResponse response =
+                folderService.getFolderContents(id);
+
+        return ResponseEntity.ok(response);
     }
 }

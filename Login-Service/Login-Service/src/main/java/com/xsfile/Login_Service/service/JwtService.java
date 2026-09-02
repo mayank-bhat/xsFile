@@ -6,6 +6,7 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import com.xsfile.Login_Service.security.CustomUserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -22,18 +23,35 @@ public class JwtService {
     //@Value("${jwt.expiration}")
     private final Long jwtExpiration = 30000000L;
 
-    public String generateToken(UserDetails userDetails){
+    public String generateToken(UserDetails userDetails) {
+
         Map<String, Object> claim = new HashMap<>();
 
-        claim.put("roles",userDetails.getAuthorities()
-                .stream().map(GrantedAuthority::getAuthority)
-                .toList());
+        claim.put(
+                "roles",
+                userDetails.getAuthorities()
+                        .stream()
+                        .map(GrantedAuthority::getAuthority)
+                        .toList()
+        );
+
+        if (userDetails instanceof CustomUserDetails customUserDetails) {
+            claim.put(
+                    "userId",
+                    customUserDetails.getUserId()
+            );
+        }
 
         return Jwts.builder()
                 .claims(claim)
                 .subject(userDetails.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis()+jwtExpiration))
+                .expiration(
+                        new Date(
+                                System.currentTimeMillis()
+                                        + jwtExpiration
+                        )
+                )
                 .signWith(getSigningKey())
                 .compact();
     }

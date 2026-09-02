@@ -16,7 +16,7 @@ public class CorsConfig {
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/api/**")// Apply to all API paths
                         .allowedOrigins("http://localhost:5173", "http://localhost:3000") // React local server addresses
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                        .allowedMethods("GET", "PATCH","POST", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*")
                         .allowCredentials(true);
 
@@ -29,6 +29,18 @@ public class CorsConfig {
                 registry.addMapping("/api/otp/**")
                         .allowedOrigins("http://localhost:5173")
                         .allowedMethods("POST", "OPTIONS")
+                        .allowedHeaders("*")
+                        .allowCredentials(true);
+
+                registry.addMapping("/api/folders/**")
+                        .allowedOrigins("http://localhost:5173")
+                        .allowedMethods("POST", "GET","PATCH","DELETE","OPTIONS")
+                        .allowedHeaders("*")
+                        .allowCredentials(true);
+
+                registry.addMapping("/api/files/**")
+                        .allowedOrigins("http://localhost:5173")
+                        .allowedMethods("POST", "GET","PATCH","DELETE","OPTIONS")
                         .allowedHeaders("*")
                         .allowCredentials(true);
             }

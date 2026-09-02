@@ -16,6 +16,8 @@ public class FileAndDetailResponse {
     private String name;
     private Long size;
     private byte[] data;
+    private String extension;
+    private String contentType;
     private LocalDateTime createdAt;
     private LocalDateTime modifiedAt;
     private Long folderId;

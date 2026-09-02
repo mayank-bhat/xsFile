@@ -31,7 +31,9 @@ public class FolderEntity {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
-    @Column(name = "password", nullable = false)
+    @Column(name = "password", nullable = true)
     private String password;
 
+    @Column(name = "locked", nullable = false)
+    private boolean locked;
 }

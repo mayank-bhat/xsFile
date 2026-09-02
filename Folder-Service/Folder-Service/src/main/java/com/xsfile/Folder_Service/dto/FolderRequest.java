@@ -15,4 +15,5 @@ public class FolderRequest {
     private LocalDateTime modifiedAt;
     private Long userId;
     private String password;
+    private boolean locked;
 }

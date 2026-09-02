@@ -8,6 +8,10 @@ import {
     MoreVertical
 } from "lucide-react";
 
+import { useState } from "react";
+
+import FileActions from "./FileActions";
+
 
 // ========================================
 // Get File Icon
@@ -58,10 +62,44 @@ const getFileIcon = (type) => {
 const FileCard = ({
     file,
     viewMode = "grid",
-    onMenuClick
+    onPreview,
+    onDownload,
+    onShare,
+    onRename,
+    onDelete
 }) => {
 
-    const Icon = getFileIcon(file.type);
+const Icon = getFileIcon(
+    file.contentType || file.type || "Unknown type"
+);
+    const [showActions, setShowActions] =
+        useState(false);
+
+
+    // ====================================
+    // Toggle Actions
+    // ====================================
+
+    const handleMenuClick = (e) => {
+
+        e.stopPropagation();
+
+        setShowActions((previous) =>
+            !previous
+        );
+
+    };
+
+
+    // ====================================
+    // Close Actions
+    // ====================================
+
+    const closeActions = () => {
+
+        setShowActions(false);
+
+    };
 
 
     // ====================================
@@ -114,10 +152,16 @@ const FileCard = ({
 
                     {/* File Name */}
 
-                    <div className="
-                        flex-1
-                        min-w-0
-                    ">
+                    <div
+                        className="
+                            flex-1
+                            min-w-0
+                            cursor-pointer
+                        "
+                        onDoubleClick={() =>
+                            onPreview?.(file)
+                        }
+                    >
 
                         <h3
                             className="
@@ -182,30 +226,58 @@ const FileCard = ({
 
                     {/* Actions */}
 
-                    <button
-                        type="button"
-                        onClick={(e) => {
+                    <div className="
+                        relative
+                        shrink-0
+                    ">
 
-                            e.stopPropagation();
+                        <button
+                            type="button"
+                            onClick={handleMenuClick}
+                            className="
+                                p-2
+                                rounded-lg
+                                text-gray-400
+                                hover:bg-gray-100
+                                hover:text-gray-700
+                                transition
+                            "
+                        >
 
-                            if (onMenuClick) {
-                                onMenuClick(file);
-                            }
+                            <MoreVertical size={19} />
 
-                        }}
-                        className="
-                            p-2
-                            rounded-lg
-                            text-gray-400
-                            hover:bg-gray-100
-                            hover:text-gray-700
-                            transition
-                        "
-                    >
+                        </button>
 
-                        <MoreVertical size={19} />
 
-                    </button>
+                        {showActions && (
+
+                            <FileActions
+                                file={file}
+                                onPreview={() => {
+                                    closeActions();
+                                    onPreview?.(file);
+                                }}
+                                onDownload={() => {
+                                    closeActions();
+                                    onDownload?.(file);
+                                }}
+                                onShare={() => {
+                                    closeActions();
+                                    onShare?.(file);
+                                }}
+                                onRename={() => {
+                                    closeActions();
+                                    onRename?.(file);
+                                }}
+                                onDelete={() => {
+                                    closeActions();
+                                    onDelete?.(file);
+                                }}
+                            />
+
+                        )}
+
+                    </div>
 
                 </div>
 
@@ -235,6 +307,9 @@ const FileCard = ({
                 transition
                 cursor-pointer
             "
+            onDoubleClick={() =>
+                onPreview?.(file)
+            }
         >
 
             {/* =================================
@@ -269,32 +344,59 @@ const FileCard = ({
 
                 {/* Actions */}
 
-                <button
-                    type="button"
-                    onClick={(e) => {
+                <div className="
+                    relative
+                ">
 
-                        e.stopPropagation();
+                    <button
+                        type="button"
+                        onClick={handleMenuClick}
+                        className="
+                            p-2
+                            rounded-lg
+                            text-gray-400
+                            hover:bg-gray-100
+                            hover:text-gray-700
+                            opacity-0
+                            group-hover:opacity-100
+                            transition
+                        "
+                    >
 
-                        if (onMenuClick) {
-                            onMenuClick(file);
-                        }
+                        <MoreVertical size={19} />
 
-                    }}
-                    className="
-                        p-2
-                        rounded-lg
-                        text-gray-400
-                        hover:bg-gray-100
-                        hover:text-gray-700
-                        opacity-0
-                        group-hover:opacity-100
-                        transition
-                    "
-                >
+                    </button>
 
-                    <MoreVertical size={19} />
 
-                </button>
+                    {showActions && (
+
+                        <FileActions
+                            file={file}
+                            onPreview={() => {
+                                closeActions();
+                                onPreview?.(file);
+                            }}
+                            onDownload={() => {
+                                closeActions();
+                                onDownload?.(file);
+                            }}
+                            onShare={() => {
+                                closeActions();
+                                onShare?.(file);
+                            }}
+                            onRename={() => {
+                                closeActions();
+                                onRename?.(file);
+                            }}
+                            onDelete={() => {
+                                closeActions();
+                                onDelete?.(file);
+                            }}
+                        />
+
+                    )}
+
+                </div>
 
             </div>
 
