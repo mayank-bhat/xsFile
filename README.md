@@ -1,0 +1,1 @@
+xsFile is a secure, microservices-based file management and sharing platform built with Spring Boot and React, featuring JWT authentication, role-based folder controls, and secure code-based file sharing.
